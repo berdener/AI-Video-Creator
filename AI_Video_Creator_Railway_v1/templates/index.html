@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>AI Video Creator — Turkish Shorts</title>
+    <style>
+      body{font-family:system-ui,-apple-system,Segoe UI,Roboto;max-width:860px;margin:40px auto;padding:0 16px}
+      .btn{padding:12px 18px;border:0;border-radius:10px;background:#111;color:#fff;font-weight:600;cursor:pointer}
+      .btn[disabled]{opacity:.5;cursor:not-allowed}
+      .card{border:1px solid #eee;border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+      .log{white-space:pre-wrap;background:#0a0a0a;color:#c7f5c4;border-radius:10px;padding:12px;font-size:13px;min-height:120px}
+      .files a{display:block;margin:6px 0}
+      .warn{color:#b65a00;font-weight:600}
+    </style>
+  </head>
+  <body>
+    <h1>AI Video Creator — Turkish Shorts</h1>
+    <p>Tek tuşla: <b>Metin → Ses → Görsel → Müzik → Video</b> (9:16)</p>
+
+    <div class="card">
+      <p><b>1) Ortam değişkenleri</b></p>
+      <ul>
+        <li>OPENAI_API_KEY (opsiyonel)</li>
+        <li>ELEVENLABS_API_KEY (zorunlu)</li>
+        <li>PEXELS_API_KEY (zorunlu)</li>
+      </ul>
+      %KEYS_HINT%
+    </div>
+
+    <div class="card">
+      <p><b>2) Video üret</b></p>
+      <button class="btn" id="gen">Yeni Video Oluştur</button>
+      <div id="log" class="log" style="margin-top:12px">Hazır.</div>
+    </div>
+
+    <div class="card">
+      <p><b>3) Çıktılar</b></p>
+      <div class="files" id="files">
+        %FILES%
+      </div>
+    </div>
+
+    <script>
+      const gen = document.getElementById('gen');
+      const log = document.getElementById('log');
+      const filesDiv = document.getElementById('files');
+      gen.onclick = async () => {
+        gen.disabled = true;
+        log.textContent = "⏳ Üretim başlıyor...";
+        try {
+          const r = await fetch('/generate', {method:'POST'});
+          const data = await r.json();
+          if(!data.ok){
+            log.textContent = "❌ Hata: " + data.error;
+          }else{
+            log.textContent = "✅ Bitti: " + data.file;
+            const a = document.createElement('a');
+            a.href = data.file;
+            a.textContent = "İndir: " + data.file.split('/').pop();
+            filesDiv.prepend(a);
+          }
+        } catch(e){
+          log.textContent = "❌ Beklenmeyen hata: " + e;
+        } finally {
+          gen.disabled = false;
+        }
+      }
+    </script>
+  </body>
+</html>
